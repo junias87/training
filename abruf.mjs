@@ -58,6 +58,8 @@ while (von <= heute) {
     setze(s.calendarDate, { hrv: zahl(s.lastNightAvg), hrv7: zahl(s.weeklyAvg), hrvVon: zahl(s.baseline?.balancedLow), hrvBis: zahl(s.baseline?.balancedUpper) });
   for (const s of liste((await lade('Tageswerte', `/usersummary-service/v2/dailysummaries?startDate=${von}&endDate=${bis}`))?.data))
     setze(s.calendarDate, { ruhepuls: zahl(s.heartRate?.restingValue), stress: s.stress?.avgLevel >= 0 ? zahl(s.stress.avgLevel) : null, bbMax: zahl(s.bodyBattery?.maxValue) });
+  for (const s of liste(await lade('VO2max', `/metrics-service/metrics/maxmet/daily/${von}/${bis}`)))
+    if (s.generic?.calendarDate) setze(s.generic.calendarDate, { vo2max: zahl(s.generic.vo2MaxPreciseValue ?? s.generic.vo2MaxValue, 1) });
   for (let start = 0; ; start += 100) {
     const l = liste(await lade('Aktivitäten', `/activitylist-service/activities/search/activities?start=${start}&limit=100&startDate=${von}&endDate=${bis}`));
     for (const a of l) if (a.activityId) akt[a.activityId] = {
@@ -67,9 +69,12 @@ while (von <= heute) {
   }
   von = plus(bis, 1);
 }
-if (probleme.length >= 4) ende('Keine Daten von Garmin erhalten.');
+const zonen = liste(await lade('Pulszonen', '/biometric-service/heartRateZones/v2'));
+const z = zonen.find(x => x.sport === 'RUNNING') ?? zonen.find(x => x.sport === 'DEFAULT') ?? zonen[0];
+const puls = z ? { schwelle: zahl(z.lactateThresholdHeartRateUsed), max: zahl(z.maxHeartRateUsed) } : null;
+if (['Schlaf', 'HRV', 'Tageswerte', 'Aktivitäten'].every(q => probleme.includes(q))) ende('Keine Daten von Garmin erhalten.');
 
-const inhalt = { version: 1, stand: new Date().toISOString(), probleme, plan,
+const inhalt = { version: 1, stand: new Date().toISOString(), probleme, puls, plan,
   tage: Object.values(tage).sort((a, b) => a.datum < b.datum ? -1 : 1),
   aktivitaeten: Object.values(akt).sort((a, b) => a.start < b.start ? -1 : 1) };
 

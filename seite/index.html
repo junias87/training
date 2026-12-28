@@ -21,7 +21,7 @@
 --hart:#1f9a50;--locker:#a6f0a4;--rennen:#ff5c9d;--frei:#8f8f8f;--kraft:#4ea8ff;--gruen:#2fb866;--gelb:#ffb81c;--rot:#ff4336}
 *{box-sizing:border-box}
 body{margin:0;background:var(--grund);color:var(--text);font:400 17px/1.42 Text,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:620px;margin:0 auto;padding:0 18px 48px}
+main{max-width:620px;margin:0 auto;padding:0 18px calc(110px + env(safe-area-inset-bottom))}
 h1,h2,p,ul{margin:0}small{font-size:14.5px;line-height:1.35}.leise{color:var(--leise)}
 h1,h2,.kopf,.art,.zahl,.ampel b,.werte b,.balken b,.haupt{font-family:Eng,"Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase}
 .hart{--t:var(--hart)}.locker{--t:var(--locker)}.rennen{--t:var(--rennen)}.frei{--t:var(--frei)}.kraft{--t:var(--kraft)}
@@ -38,7 +38,7 @@ h1{font-size:clamp(36px,10.4vw,54px);line-height:.94;letter-spacing:-.018em;marg
 .ampel ul{list-style:none;padding:0;margin-top:6px;color:var(--leise);font-size:16px}.ampel li+li{margin-top:3px}
 section.teil{margin-top:36px}h2{font-size:28px;line-height:1;letter-spacing:-.01em;margin-bottom:12px}
 .reihe{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.reihe span{font-weight:600}
-.werte{display:grid;grid-template-columns:1fr 1fr;gap:9px}.werte>div{padding:12px 11px;border-radius:10px;background:var(--feld);border:1px solid var(--strich)}
+.werte{display:grid;grid-template-columns:1fr 1fr;gap:9px}.werte>div::after{content:"";display:block;clear:both}.werte>div{padding:12px 11px;border-radius:10px;background:var(--feld);border:1px solid var(--strich)}
 .werte span{display:block;font-weight:600;font-size:15px}.werte b{float:right;font-size:33px;line-height:1;margin:2px 0 0 8px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.werte small{display:block;white-space:nowrap;color:var(--leise)}
 .werte .ab{border-color:var(--gelb)}.werte .ab b{color:var(--gelb)}.werte .ab small:first-of-type{color:var(--gelb);font-weight:600}
 .balken{list-style:none;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
@@ -66,11 +66,30 @@ details{margin-top:24px}summary{cursor:pointer;padding:10px 0;font-weight:600}de
 .demo{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;justify-content:center;padding:2px 20px;font-size:15px;background:var(--feld2)}.demo button{min-height:42px}.demo [aria-current]{font-weight:600;text-decoration:underline;text-underline-offset:4px}
 form{padding-top:14vh}form h1{margin:0 0 24px}form label{font-weight:600}form input{width:100%;min-height:54px;margin:6px 0 16px;padding:8px 14px;font:inherit;border:1px solid var(--kontur);border-radius:6px;background:var(--feld);color:inherit}form button:disabled{opacity:.6}
 @media (min-width:700px){main{padding-top:20px}}
+#navi{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;background:#000;border-top:1px solid var(--strich);padding:0 6px env(safe-area-inset-bottom)}#navi[hidden]{display:none}
+#navi button{flex:1;max-width:124px;min-height:62px;display:grid;justify-items:center;align-content:center;gap:3px;color:var(--leise);font-weight:600;font-size:13px;border-top:3px solid transparent;margin-top:-1px}#navi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#navi [aria-current]{color:#fff;border-color:var(--locker)}
+.titel{padding:calc(20px + env(safe-area-inset-top)) 0 0}.titel h1{margin:0 0 6px}
+h3{margin:18px 0 4px;font-size:17px;font-weight:600}
+.saeulen{display:grid;gap:4px;align-items:end}.saeulen button{position:relative;height:138px}.saeulen i,.saeulen u{position:absolute;left:0;right:0;bottom:24px;border-radius:3px}.saeulen i{box-shadow:inset 0 0 0 1.5px #6f6f6f}.saeulen u{background:var(--locker)}.saeulen span{position:absolute;left:-3px;right:-3px;bottom:0;font-size:13px;color:var(--leise)}.saeulen .jetzt i{box-shadow:inset 0 0 0 2px #fff}.saeulen .jetzt span{color:#fff;font-weight:600}
+.geteilt{display:flex;height:18px;gap:3px}.geteilt i{background:var(--t);border-radius:3px}
+.wochenblock{margin:0;color:inherit;border-bottom:1px solid var(--strich);scroll-margin-top:10px}.wochenblock summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:14px 0;list-style:none}.wochenblock summary::-webkit-details-marker{display:none}.wochenblock summary span{font-weight:400;color:var(--leise)}.wochenblock summary span:last-child{color:#fff;font-weight:600;white-space:nowrap}.wochenblock[open] summary{border-bottom:1px solid var(--strich)}
+details .tage,details .speisen{padding:0;margin:0 0 10px}.tage{list-style:none}.tage li{display:grid;grid-template-columns:70px 1fr auto;gap:8px;margin:0;padding:11px 0;border-bottom:1px solid #262626}.tage li:last-child{border:0}.tage li>span{font-weight:600;white-space:nowrap}.tage li>div{padding-left:19px;text-indent:-19px;overflow-wrap:anywhere}.tage li>div>*{text-indent:0}.tage small{display:block;color:var(--leise)}.tage .heute{margin:0 -10px;padding:11px 10px;background:var(--feld);border-radius:8px}
+.schilder{display:flex;gap:5px;margin-top:4px}.schilder em{font-style:normal;font-weight:600;font-size:13px;line-height:20px;padding:0 9px;border-radius:4px;color:var(--kraft);box-shadow:inset 0 0 0 1.5px var(--kraft)}.schilder .ja{background:var(--kraft);color:#000}
+.kurve{width:100%;height:auto;display:block}.kurve text{fill:var(--leise);font-size:13px}
+.feldblock{padding:16px;border-radius:10px;background:var(--feld);border:1px solid var(--strich)}.feldblock .werte>div{background:var(--feld2)}.gross{font-family:Eng,"Arial Narrow",sans-serif;font-weight:700;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+form.klein{padding:0;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}form.klein label{font-size:15px;min-width:0}form.klein label:nth-of-type(3),form.klein .haupt,form.klein p{grid-column:1/3}form.klein input,form.klein select{width:100%;min-height:48px;margin:4px 0 0;padding:6px 10px;font:inherit;font-size:17px;border:1px solid var(--kontur);border-radius:6px;background:#000;color:#fff}form.klein .haupt{min-height:48px;font-size:20px}form.eine{align-items:end}form.eine .haupt{grid-column:auto}#rm{color:var(--gelb)}#rm:empty{display:none}
+.speisen{list-style:none;padding:0}.speisen li{padding:9px 0;border-bottom:1px solid #262626}.speisen li:last-child{border:0}.speisen small{display:block;color:var(--leise)}
+.werte .kachel b{float:none;margin:5px 0 3px;font-size:29px;text-transform:none;white-space:nowrap}
+.punkte{padding-left:20px}.punkte li{margin:8px 0}.test legend{font-size:16px}
+#zf{padding:0}#zf .gross{display:block;width:100%;min-height:64px;margin:0 0 10px;padding:0;text-align:center;font-size:46px;letter-spacing:.01em;border:1px solid var(--kontur);border-radius:6px;background:#000}.stell{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}.stell button{min-height:48px;border-radius:6px;background:#fff;color:#000;font-weight:600;font-size:16px}#zm{color:var(--gelb);margin-bottom:10px}#zm:empty{display:none}
+.zeiten{list-style:none;padding:0}.zeiten li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--strich);font-variant-numeric:tabular-nums}.zeiten .fett{font-weight:600;color:var(--locker)}
 </style>
 </head>
 <body>
 <div id="demo"></div>
-<main id="app" aria-live="polite"><p class="leise">Lade …</p></main>
+<main id="app"><p class="leise">Lade …</p></main>
+<nav id="navi" aria-label="Bereiche" hidden></nav>
 <script>
 'use strict';
 const ZIEL='2027-04-24', $=s=>document.querySelector(s);
@@ -84,7 +103,7 @@ const lang=t=>new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'2-digit',mont
 const km=x=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(x);
 const dat=t=>t.slice(8)+'.'+t.slice(5,7)+'.';
 const std=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0')+' h';
-const speicher={lies(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},schreib(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const MEM={},speicher={lies(k){if(DEMO)return MEM[k]??null;try{return JSON.parse(localStorage.getItem(k))}catch{return null}},schreib(k,v){if(DEMO){MEM[k]=v;return}try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 /* ---------- Ampel: jede Quelle zählt höchstens 2 Punkte, Rot braucht mindestens zwei Quellen ---------- */
 function schnitt(tage,feld,heute){const w=[];for(let i=1;i<=28;i++){const v=tage[plus(heute,-i)]?.[feld];if(v!=null)w.push(v)}
@@ -146,7 +165,7 @@ const ZEICHEN={gruen:'<path d="M5 12.5l5 5L19 7.5"/>',gelb:'<path d="M12 5v9M12 
 const FRAGEN=[['energie','Energie',['0','1','2','3','4','5'],'leer','voll',0],['muskeln','Muskelkater',['0','1','2','3','4','5'],'keiner','stark',0],['stimmung','Stimmung',['1','2','3','4','5'],'schlecht','gut',1],
   ['schmerz','Schmerzen, z. B. Knie oder Hüfte',['Keine','Leicht','Beim Laufen','Stark'],'','',0],['krank','Fühlst du dich krank?',['Nein','Ja'],'','',0]];
 let D,CI,HEUTE,DEMO=false,OFFEN=false;
-function zeichne(){
+function ansichtHeute(){
   const tage={},plan={},ist={};D.tage.forEach(t=>tage[t.datum]=t);D.plan.forEach(t=>plan[t.datum]=t);
   D.aktivitaeten.forEach(a=>{if(/running/.test(a.art)&&a.km){const d=a.start.slice(0,10);ist[d]=(ist[d]||0)+a.km}});
   const e=plan[HEUTE],a=ampel(tage,HEUTE,CI),r=rat(a.f,e),w=woche(plan,ist,HEUTE),c=CI[HEUTE]||{},rest=abstand(HEUTE,ZIEL);
@@ -178,6 +197,103 @@ function zeichne(){
   document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const t=CI[HEUTE]??={},k=b.dataset.k,v=+b.dataset.v;if(t[k]===v)delete t[k];else t[k]=v;if(!DEMO)speicher.schreib('checkin',CI);const y=scrollY;zeichne();scrollTo(0,y);document.querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus({preventScroll:true})});
   if($('#ab'))$('#ab').onclick=async()=>{await db('delete');location.reload()}}
 
+/* ---------- Weitere Ansichten ---------- */
+let TAB='heute';
+const TABS=[['heute','Heute','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['training','Training','<path d="M5 20V11M12 20V4M19 20v-6"/>'],['form','Form','<path d="M3 14h4l3-8 4 13 3-8h4"/>'],['essen','Essen','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1-6 3-6v11z"/>'],['london','London','<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>']];
+function navi(){const n=$('#navi');n.innerHTML=TABS.map(([k,t,i])=>`<button type="button" data-tab="${k}" ${k===TAB?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${t}</button>`).join('');n.hidden=false;
+  n.querySelectorAll('button').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;OFFEN=false;zeichne();scrollTo(0,0)})}
+function zeichne(){({heute:ansichtHeute,training:ansichtTraining,form:ansichtForm,essen:ansichtEssen,london:ansichtLondon})[TAB]();navi()}
+const zeitMin=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const uhr=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+const pace=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const zahl1=x=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(x);
+const kopfzeile=(t,u)=>`<header class="titel"><h1>${t}</h1>${u?`<p class="leise">${u}</p>`:''}</header>`;
+const kachel=(n,w,u='')=>`<div class="kachel"><span>${n}</span><b>${w}</b>${u?`<small>${u}</small>`:''}</div>`;
+function laeufe(){const o={};D.aktivitaeten.forEach(a=>{if(!/running/.test(a.art)||!a.km)return;const d=a.start.slice(0,10),t=o[d]??={km:0,min:0,pm:0,pz:0,anz:0,trail:false};
+  t.km+=a.km;t.min+=a.min||0;t.anz++;if(a.puls&&a.min){t.pm+=a.puls*a.min;t.pz+=a.min}if(/trail/.test(a.art))t.trail=true});
+  Object.values(o).forEach(t=>{t.puls=t.pz?Math.round(t.pm/t.pz):null;t.pace=t.min?t.min*60/t.km:null});return o}
+/* Linie mit Endwert, optional mit Normalbereich je Tag */
+function linie(p,{fmt=v=>v,von,bis,farbe='#fff',umgekehrt=false,name=''}={}){
+  if(p.length<3)return'<p class="leise">Die Kurve erscheint ab drei Werten.</p>';
+  const B=354,H=132,l=44,r=12,o=14,u=26,X=t=>l+(B-l-r)*abstand(p[0].x,t)/Math.max(1,abstand(p[0].x,p.at(-1).x));
+  const al=p.flatMap(q=>[q.y,q.lo,q.hi]).filter(v=>v!=null);let mi=Math.min(...al),ma=Math.max(...al);if(ma-mi<(von??2)){const m=(ma+mi)/2;mi=m-(von??2)/2;ma=m+(von??2)/2}
+  const Y=v=>{const f=(v-mi)/(ma-mi);return o+(H-o-u)*(umgekehrt?f:1-f)},bd=p.filter(q=>q.lo!=null&&q.hi!=null),e=p.at(-1),oben=umgekehrt?mi:ma,unten=umgekehrt?ma:mi;
+  return`<svg class="kurve" viewBox="0 0 ${B} ${H}" role="img" aria-label="${esc(name)}, zuletzt ${esc(fmt(e.y))}">${bd.length>2?`<path d="M${bd.map(q=>X(q.x).toFixed(1)+' '+Y(q.hi).toFixed(1)).join('L')}L${bd.slice().reverse().map(q=>X(q.x).toFixed(1)+' '+Y(q.lo).toFixed(1)).join('L')}Z" fill="var(--feld2)"/>`:''}
+  <text x="0" y="${o+5}">${esc(fmt(oben))}</text><text x="0" y="${H-u+4}">${esc(fmt(unten))}</text><path d="M${p.map(q=>X(q.x).toFixed(1)+' '+Y(q.y).toFixed(1)).join('L')}" fill="none" stroke="${farbe}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="${X(e.x)}" cy="${Y(e.y)}" r="5" fill="${farbe}"/><text x="${l}" y="${H-4}">${dat(p[0].x)}</text><text x="${B-r}" y="${H-4}" text-anchor="end">${dat(e.x)}</text></svg>`}
+
+/* ---------- Training ---------- */
+function ansichtTraining(){const L=laeufe(),P=D.plan,W=[];P.forEach((e,i)=>(W[Math.floor(i/7)]??=[]).push(e));
+  const J=W.map((t,i)=>({i,t,soll:t.reduce((a,e)=>a+e.km,0),ist:t.reduce((a,e)=>a+(L[e.datum]?.km||0),0),jetzt:t[0].datum<=HEUTE&&t.at(-1).datum>=HEUTE})),max=Math.max(...J.map(w=>Math.max(w.soll,w.ist)));
+  const lang=P.filter(e=>e.km>=25),langF=lang.filter(e=>(L[e.datum]?.km||0)>=20).length,rn=P.filter(e=>e.art==='rennen'),rnF=rn.filter(e=>e.datum<=HEUTE&&L[e.datum]).length;
+  let ez=0,hz=0;P.forEach(e=>{const k=L[e.datum]?.km||0;if(e.datum<=HEUTE&&e.datum>plus(HEUTE,-28))e.art==='hart'||e.art==='rennen'?hz+=k:ez+=k});
+  const tag=e=>{const l=L[e.datum],x=extra(e),v=e.datum<HEUTE;return`<li class="${e.datum===HEUTE?'heute':''}"><span>${KURZ[wtag(e.datum)]} ${dat(e.datum)}</span><div>${tupfen(e)}${titel(e.einheit)}${l?`<small>Gelaufen: ${km(l.km)} km${l.pace?`, ${pace(l.pace)} min/km`:''}${l.puls?`, Puls ${l.puls}`:''}</small>`:v&&e.km?'<small>Kein Lauf aufgezeichnet</small>':''}${x.length?`<div class="schilder">${x.map(n=>`<em class="${erledigt(e.datum,n)?'ja':''}">${n}</em>`).join('')}</div>`:''}${e.notiz?`<small>${esc(e.notiz)}</small>`:''}</div><span>${e.km?km(e.km)+' km':'frei'}</span></li>`};
+  $('#app').innerHTML=kopfzeile('Training',`${W.length} Wochen, ${km(J.reduce((a,w)=>a+w.soll,0))} km bis London`)+
+  `<section class="teil"><h2>Wochenkilometer</h2><div class="saeulen" style="grid-template-columns:repeat(${W.length},1fr)">${J.map(w=>`<button type="button" data-w="${w.i}" class="${w.jetzt?'jetzt':''}" aria-label="Woche ${w.i+1}: ${km(w.ist)} von ${km(w.soll)} Kilometern"><i style="height:${Math.round(110*w.soll/max)}px"></i><u style="height:${Math.round(110*w.ist/max)}px"></u><span>${w.i+1}</span></button>`).join('')}</div>
+  <p class="hinweis">Gefüllt: gelaufen, Rahmen: geplant. Höchste Woche: ${km(max)} km. Tippe auf eine Woche, um sie zu öffnen.</p></section>
+  <section class="teil"><div class="werte">${kachel('Lange Läufe',`${langF} / ${lang.length}`,'ab 25 km geplant')}${kachel('Rennen',`${rnF} / ${rn.length}`,'inklusive London')}</div></section>
+  ${ez+hz>0?`<section class="teil"><h2>Easy und Hard, 28 Tage</h2><div class="geteilt"><i class="locker" style="width:${100*ez/(ez+hz)}%"></i><i class="hart" style="width:${100*hz/(ez+hz)}%"></i></div><p class="hinweis">${Math.round(100*ez/(ez+hz))} % der Kilometer an Easy-Tagen, ${Math.round(100*hz/(ez+hz))} % an Hard- und Renntagen (inklusive Ein- und Auslaufen).</p></section>`:''}
+  <section class="teil"><h2>Alle Wochen</h2>${J.map(w=>`<details class="wochenblock" id="w${w.i}" ${w.jetzt?'open':''}><summary><strong>Woche ${w.i+1}</strong><span>${dat(w.t[0].datum)}–${dat(w.t.at(-1).datum)}</span><span>${w.ist?km(w.ist)+' / ':''}${km(w.soll)} km</span></summary><ul class="tage">${w.t.map(tag).join('')}</ul></details>`).join('')}</section>`;
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const d=$('#w'+b.dataset.w);d.open=true;d.scrollIntoView({block:'start'})})}
+
+/* ---------- Form ---------- */
+const DIST={'5':5,'10':10,'21.0975':21.0975,'42.195':42.195},DN={'5':'5 km','10':'10 km','21.0975':'Halbmarathon','42.195':'Marathon'};
+function prognose(){const g=(speicher.lies('rennen')||[]).filter(r=>abstand(r.datum,HEUTE)<=84&&r.datum<=HEUTE);if(!g.length)return null;
+  return g.map(r=>({r,s:r.sek*(42.195/r.km)**1.06,l:r.sek*(42.195/r.km)**(r.km<15?1.09:1.08)})).sort((a,b)=>a.s-b.s)[0]}
+function sekunden(t){const m=String(t).trim().match(/^(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)$/);return m?(+(m[1]||0))*3600+(+m[2])*60+(+m[3]):null}
+function ansichtForm(){const L=laeufe(),T=D.tage.filter(t=>t.datum>plus(HEUTE,-42)&&t.datum<=HEUTE),reihe=(f,x)=>T.filter(t=>t[f]!=null).map(t=>({x:t.datum,y:t[f],...(x?x(t):{})}));
+  const alle={};D.tage.forEach(t=>alle[t.datum]=t);const mit=f=>{const w=[];for(let i=0;i<7;i++){const v=alle[plus(HEUTE,-i)]?.[f];if(v!=null)w.push(v)}return w.length?w.reduce((a,b)=>a+b)/w.length:null};
+  const gr=D.puls?.schwelle?D.puls.schwelle*.88:155,eff=Object.entries(L).filter(([,l])=>!l.trail&&l.km>=5&&l.puls&&l.puls<=gr&&l.pace).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,l])=>({x:d,y:Math.round(l.pace*l.puls/140)}));
+  const vo=D.tage.filter(t=>t.vo2max!=null).map(t=>({x:t.datum,y:t.vo2max})),pr=prognose(),R=(speicher.lies('rennen')||[]).slice().sort((a,b)=>a.datum<b.datum?1:-1);
+  const ci=Object.entries(CI).filter(([,c])=>c.energie!=null).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,c])=>({x:d,y:c.energie}));
+  const d7=(f,fmt)=>{const a=mit(f),b=schnitt(alle,f,HEUTE);return a==null?'':`<p class="hinweis">7 Tage: ${fmt(a)}${b?`, 28 Tage: ${fmt(b.m)}`:''}</p>`};
+  $('#app').innerHTML=kopfzeile('Form','Fortschritt und Erholung im Verlauf')+
+  `<section class="teil feldblock"><h2>Prognose für London</h2>${pr?`<p class="gross">${uhr(pr.s)} bis ${uhr(pr.l)}</p><p class="leise">Aus ${DN[pr.r.km]||pr.r.km+' km'} in ${uhr(pr.r.sek)} (${dat(pr.r.datum)}). Die Spanne setzt voraus, dass du Umfang und lange Läufe durchziehst.</p>`:'<p class="leise">Trag dein letztes Rennen ein, dann siehst du hier eine realistische Zeitspanne für den Marathon.</p>'}
+  <form id="rf" class="klein"><label>Distanz<select id="rk">${Object.keys(DIST).map(k=>`<option value="${k}">${DN[k]}</option>`).join('')}</select></label><label>Zeit<input id="rz" inputmode="text" placeholder="37:30 oder 1:18:00" autocomplete="off" required></label><label>Datum<input id="rd" type="date" max="${HEUTE}" value="${HEUTE}" required></label><button class="haupt">Rennen speichern</button><p role="alert" id="rm"></p></form>
+  ${R.length?`<ul class="naechste">${R.map((r,i)=>`<li><span>${dat(r.datum)}</span><span>${DN[r.km]||r.km+' km'}: ${uhr(r.sek)}</span><button type="button" class="text" data-weg="${esc(r.datum+'|'+r.km)}">Löschen</button></li>`).join('')}</ul>`:''}</section>
+  <section class="teil"><h2>Easy-Pace bei Puls 140</h2>${linie(eff,{fmt:v=>pace(v),von:30,farbe:'var(--locker)',umgekehrt:true,name:'Pace bei Puls 140'})}<p class="hinweis">Steigt die Linie, läufst du beim gleichen Puls schneller. Umgerechnet aus deinen Easy-Läufen ab 5 km, ohne Trail. Hitze, Wind und Müdigkeit verschieben einzelne Werte.</p></section>
+  ${vo.length?`<section class="teil"><h2>VO2max</h2>${linie(vo,{fmt:v=>zahl1(v),von:3,farbe:'var(--rennen)',name:'VO2max'})}<p class="hinweis">Schätzung deiner Uhr, zuletzt ${zahl1(vo.at(-1).y)}.${D.puls?.schwelle?` Schwellenpuls laut Garmin: ${D.puls.schwelle}.`:''}</p></section>`:''}
+  <section class="teil"><h2>Schlaf</h2>${linie(reihe('schlafMin'),{fmt:v=>zeitMin(v*60/60),von:120,farbe:'var(--kraft)',name:'Schlafdauer'})}${d7('schlafMin',v=>std(v))}</section>
+  <section class="teil"><h2>Sleep Score</h2>${linie(reihe('schlafScore'),{fmt:v=>Math.round(v),von:20,farbe:'var(--kraft)',name:'Sleep Score'})}${d7('schlafScore',v=>zahl1(v))}</section>
+  <section class="teil"><h2>HRV</h2>${linie(reihe('hrv',t=>({lo:t.hrvVon,hi:t.hrvBis})),{fmt:v=>Math.round(v),von:20,name:'HRV'})}<p class="hinweis">Graue Fläche: dein Normalbereich laut Garmin.</p>${d7('hrv',v=>zahl1(v)+' ms')}</section>
+  <section class="teil"><h2>Ruhepuls</h2>${linie(reihe('ruhepuls'),{fmt:v=>Math.round(v),von:10,name:'Ruhepuls'})}${d7('ruhepuls',v=>zahl1(v))}</section>
+  ${ci.length>=3?`<section class="teil"><h2>Deine Energie</h2>${linie(ci,{von:5,farbe:'var(--gelb)',name:'Energie'})}<p class="hinweis">Aus deinen täglichen Antworten, 0 bis 5.</p></section>`:''}`;
+  $('#rf').onsubmit=ev=>{ev.preventDefault();const s=sekunden($('#rz').value),k=+$('#rk').value,q=s?s/k:0;if(!s||q<150||q>600){$('#rm').textContent='Bitte die Zeit als 37:30 oder 1:18:00 eingeben und zur Distanz prüfen.';return}
+    const a=(speicher.lies('rennen')||[]).filter(r=>!(r.datum===$('#rd').value&&r.km===k));a.push({datum:$('#rd').value,km:k,sek:s});speicher.schreib('rennen',a);zeichne()};
+  document.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{speicher.schreib('rennen',(speicher.lies('rennen')||[]).filter(r=>r.datum+'|'+r.km!==b.dataset.weg));zeichne()})}
+
+/* ---------- Essen ---------- */
+const MENU={'2026-12-29':['Banane, Erdnussmus','Käsebrot, Gurke','Reis-Bowl mit Tofu und Brokkoli','Beeren, Walnüsse, dazu Bananenbrot','Nudeln mit Tomatensauce und Parmesan (doppelt kochen)'],'2026-12-30':['Apfel, Zimt','Croissant mit Marmelade','Nudeln vom Vortag mit Ei','Banane, dazu Bananenbrot','Linsen-Dal mit viel Reis (doppelt kochen)'],'2026-12-31':['Beeren, Mandeln','Brötchen mit Käse','Rest Dal mit Reis','Orange, Nüsse, dazu Berliner','Ofenkartoffeln, Gemüse, Halloumi'],'2027-01-01':['Apfel, Walnüsse','Brötchen mit Frischkäse und Marmelade','Kartoffeln, Quark, Ei','Beeren, Nüsse, dazu Kuchen','Brotzeit: Brot, Käse, Hummus, Rohkost'],'2027-01-02':['Banane, Honig','Croissant und Käsebrot','Chili sin Carne mit Reis','Apfel, Nüsse, dazu Kuchen','Gnocchi mit Spinat und Feta'],'2027-01-03':['Beeren, Erdnussmus','Brot mit Käse','Kichererbsen-Curry mit Tofu und Reis','Orange, Nüsse, dazu Kuchen','Brotzeit: Brot, Eier, Käse, Tomaten'],'2027-01-04':['Banane, Nüsse (über Nacht)','Brot mit Käse','Kantine: Nudeln, Reis oder Kartoffeln plus Hülsenfrüchte, Tofu oder Ei','Beeren, dazu Gebäck','Nudeln mit Pesto, Kichererbsen, Tomaten'],'2027-01-05':['Apfel, Zimt (über Nacht)','Brötchen mit Marmelade','Kantine: große Portion mit Eiweißquelle','Banane, dazu Kuchen','Wraps mit Bohnen, Feta, Paprika'],'2027-01-06':['Beeren, Nüsse (über Nacht)','Käsebrot','Kantine: Kohlenhydrate plus Eiweißquelle','Apfel, Nüsse, dazu Gebäck','Brotzeit für unterwegs']};
+const REZ={p:['Banane, Erdnussmus','Apfel, Zimt','Beeren, Mandeln','Birne, Walnüsse','Banane, Kakao','Beeren, Honig','Orange, Nüsse'],v:['Käsebrot, Gurke','Croissant mit Marmelade','Brötchen mit Frischkäse','Brot mit Hummus','Rosinenbrötchen','Brot mit Ei'],mB:['Reis-Bowl mit Tofu und Gemüse','Linsen-Bolognese mit Nudeln','Kartoffeln mit Quark und Ei','Couscous mit Kichererbsen und Feta','Rest vom Vorabend mit Reis'],mM:['Kantine: Nudeln, Reis oder Kartoffeln plus Hülsenfrüchte, Tofu, Ei oder Käse'],n:['Beeren, Nüsse, dazu Kuchen','Banane, Nüsse, dazu Bananenbrot','Apfel, Walnüsse, dazu Gebäck','Orange, Mandeln, dazu Rosinenbrötchen'],aB:['Linsen-Dal mit Reis','Gnocchi mit Spinat und Feta','Chili sin Carne mit Reis','Gemüse-Lasagne mit Linsen','Tofu-Gemüse-Pfanne mit Nudeln','Brotzeit: Brot, Käse, Ei, Hummus, Rohkost','Kichererbsen-Curry mit Reis'],aM:['Nudeln mit Pesto, Bohnen und Tomaten','Wraps mit Bohnen, Feta und Paprika','Brotzeit: Brot, Käse, Hummus, Rohkost']};
+function menue(d,e){if(MENU[d])return MENU[d];const n=abstand('2026-12-28',d),m=e?.ort==='M'?'M':'B',w=(l,k)=>l[(n*k+l.length*9)%l.length];return[w(REZ.p,1),w(REZ.v,1),w(REZ['m'+m],1),w(REZ.n,1),w(REZ['a'+m],1)]}
+function bedarf(e){if(!e)return[4,5];if(e.datum>='2027-04-22'&&e.datum<ZIEL)return[8,10];if(e.km>=25)return[7,8];if(e.art==='hart'||e.art==='rennen')return[6,7];if(e.km)return[5,6];return[4,5]}
+const proStd=w=>w<=4?'50':w<=9?'60':w<=13?'70 bis 80':'75 bis 90';
+function ansichtEssen(){const P={};D.plan.forEach(e=>P[e.datum]=e);const e=P[HEUTE],g=speicher.lies('gewicht'),b=bedarf(e),f=x=>new Intl.NumberFormat('de-DE').format(Math.round(x/10)*10);
+  const lang=D.plan.filter(x=>x.km>=25),nl=lang.find(x=>x.datum>=HEUTE),wo=nl?Math.floor(abstand(D.plan[0].datum,nl.datum)/7)+1:0,V=speicher.lies('verpflegung')||{},N=['Porridge mit','Vormittags','Mittags','Nachmittags: Skyr mit','Abends'];
+  const speise=(d,t)=>`<ul class="speisen">${menue(d,P[d]).map((m,i)=>`<li><small>${N[i]}</small>${esc(m)}</li>`).join('')}</ul>`;
+  $('#app').innerHTML=kopfzeile('Essen',e?`Heute: ${label(e)}${e.km?', '+km(e.km)+' km':''}`:'')+
+  `<section class="teil"><h2>Bedarf heute</h2><div class="werte">${kachel('Kohlenhydrate',g?`${f(b[0]*g)}–${f(b[1]*g)} g`:`${b[0]}–${b[1]} g/kg`)}${kachel('Protein',g?`${f(1.6*g)}–${f(1.8*g)} g`:'1,6–1,8 g/kg')}</div>
+  <form id="gf" class="klein eine"><label>Dein Gewicht in kg<input id="gw" inputmode="decimal" value="${g?String(g).replace('.',','):''}" placeholder="z. B. 70" autocomplete="off"></label><button class="haupt">${g?'Aktualisieren':'Speichern'}</button></form><p class="hinweis" id="gm">Bleibt auf diesem Gerät. Richtwerte, kein Muss: Hunger und Energie gehen vor.</p></section>
+  <section class="teil"><h2>Speiseplan heute</h2>${speise(HEUTE)}</section>
+  <section class="teil"><h2>Nächste Tage</h2>${[1,2,3,4,5,6].map(i=>plus(HEUTE,i)).map(d=>`<details class="wochenblock"><summary><strong>${KURZ[wtag(d)]} ${dat(d)}</strong><span></span><span>${tupfen(P[d])}${P[d]?.km?km(P[d].km)+' km':'frei'}</span></summary>${speise(d)}</details>`).join('')}</section>
+  ${nl?`<section class="teil feldblock"><h2>Nächster langer Lauf</h2><p><strong>${KURZ[wtag(nl.datum)]} ${dat(nl.datum)}: ${titel(nl.einheit)}, ${km(nl.km)} km</strong></p><ul class="punkte"><li>2 bis 3 Stunden vorher: kleines Porridge oder Toast mit Honig, dazu Banane. Wenig Fett und Ballaststoffe</li><li>Unterwegs: ${proStd(wo)} g Kohlenhydrate pro Stunde, etwa alle ${wo<=4?'40 bis 45':wo<=9?'30 bis 35':'20 bis 25'} Minuten ein Gel oder die gleiche Menge im Getränk</li><li>Trinken: nach Durst, meist 400 bis 600 ml pro Stunde, bei Wärme mehr</li><li>Danach: Kohlenhydrate und 20 bis 30 g Protein, z. B. Kakaomilch und Brot</li></ul></section>`:''}
+  <section class="teil"><h2>Verpflegungstest</h2><p class="leise">Wie hast du Gels und Getränke bei den langen Läufen vertragen?</p>${lang.filter(x=>x.datum<=HEUTE).slice(-6).reverse().map(x=>`<fieldset class="test"><legend>${dat(x.datum)} ${titel(x.einheit)}</legend><div class="wahl">${['Gut','Ging so','Schlecht'].map((n,i)=>`<button type="button" data-v2="${x.datum}" data-n="${i}" aria-pressed="${V[x.datum]===i}">${n}</button>`).join('')}</div></fieldset>`).join('')||'<p class="hinweis">Dein erster langer Lauf erscheint hier, sobald er ansteht.</p>'}</section>`;
+  $('#gf').onsubmit=ev=>{ev.preventDefault();const v=parseFloat($('#gw').value.replace(',','.'));if(!(v>=40&&v<=150)){$('#gm').textContent='Bitte ein Gewicht zwischen 40 und 150 kg eingeben.';return}speicher.schreib('gewicht',v);zeichne()};
+  document.querySelectorAll('[data-v2]').forEach(k=>k.onclick=()=>{const v=speicher.lies('verpflegung')||{};v[k.dataset.v2]===+k.dataset.n?delete v[k.dataset.v2]:v[k.dataset.v2]=+k.dataset.n;speicher.schreib('verpflegung',v);const y=scrollY;zeichne();scrollTo(0,y)})}
+
+/* ---------- London ---------- */
+function ansichtLondon(){const z=speicher.lies('ziel')||9450,rest=abstand(HEUTE,ZIEL),pr=prognose(),g=speicher.lies('gewicht');
+  const M=[5,10,15,20,21.0975,25,30,35,40,42.195],rw=D.plan.filter(e=>e.datum>=plus(ZIEL,-5)&&e.datum<=ZIEL);
+  $('#app').innerHTML=kopfzeile('London',rest>0?`Noch ${rest} Tage bis zum ${dat(ZIEL)}`:rest===0?'Heute ist es so weit':'Geschafft')+
+  `<section class="teil feldblock"><h2>Zielzeit</h2><form id="zf"><input id="zt" class="gross" inputmode="text" autocomplete="off" aria-label="Zielzeit, Stunden, Minuten und Sekunden" value="${uhr(z)}"></form><div class="stell">${[[-60,"−1 min"],[-1,"−1 s"],[1,"+1 s"],[60,"+1 min"]].map(([v,t])=>`<button type="button" data-z="${v}">${t}</button>`).join("")}</div><p id="zm" role="alert"></p><div class="werte">${kachel('Offizielle Pace',pace(z/42.195),'min/km')}${kachel('Pace auf der Uhr',pace(z/42.6),'bei 42,6 km')}</div>${pr?`<p class="hinweis">Deine Prognose liegt aktuell bei ${uhr(pr.s)} bis ${uhr(pr.l)}.</p>`:''}</section>
+  <section class="teil"><h2>Durchgangszeiten</h2><ul class="zeiten">${M.map(k=>`<li class="${k===42.195||k===21.0975?'fett':''}"><span>${k===42.195?'Ziel':k===21.0975?'Halbmarathon':k+' km'}</span><span>${uhr(z*k/42.195)}</span></li>`).join('')}</ul><p class="hinweis">Gleichmäßiges Tempo, die Zeiten passen sich deiner Zielzeit an. Verlass dich auf die Streckenmarkierungen, das GPS springt zwischen den Hochhäusern.</p></section>
+  <section class="teil"><h2>Rennplan</h2><ul class="punkte"><li><strong>Start bis 5 km:</strong> Es geht bergab und ist voll. Bleib bewusst beim Zieltempo.</li><li><strong>5 bis 30 km:</strong> Gleichmäßig laufen, Verpflegung nach Plan nehmen, auch ohne Hunger.</li><li><strong>30 bis 37 km:</strong> Hier entscheidet sich das Rennen. Nur auf den nächsten Kilometer schauen.</li><li><strong>37 km bis Ziel:</strong> Wenn noch etwas da ist, jetzt zulegen.</li></ul></section>
+  <section class="teil"><h2>Verpflegung</h2><ul class="punkte"><li><strong>Die letzten zwei Tage davor:</strong> ${g?`etwa ${Math.round(8*g/10)*10} bis ${Math.round(10*g/10)*10} g`:'8 bis 10 g pro kg'} Kohlenhydrate pro Tag: Reis, Nudeln, Weißbrot, Saft. Wenig Ballaststoffe und Fett.</li><li><strong>Frühstück:</strong> 3 Stunden vor dem Start, genau wie vor deinen langen Läufen.</li><li><strong>Im Rennen:</strong> 75 bis 90 g Kohlenhydrate pro Stunde, wenn du das im Training gut vertragen hast, sonst weniger.</li><li><strong>Koffein:</strong> nur, wenn du es bei langen Läufen getestet hast.</li><li>Nichts Neues am Renntag.</li></ul></section>
+  ${rw.length?`<section class="teil"><h2>Rennwoche</h2><ul class="naechste">${rw.map(x=>`<li><span>${KURZ[wtag(x.datum)]} ${dat(x.datum)}</span><span>${tupfen(x)}${titel(x.einheit)}</span><span>${x.km?km(x.km)+' km':'frei'}</span></li>`).join('')}</ul></section>`:''}`;
+  document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const v=z+ +b.dataset.z;if(v>=7800&&v<=18000){speicher.schreib('ziel',v);const y=scrollY,q=b.dataset.z;zeichne();scrollTo(0,y);$(`[data-z="${q}"]`).focus({preventScroll:true})}});
+  $('#zf').onsubmit=ev=>{ev.preventDefault();$('#zt').blur()};
+  $('#zt').onchange=()=>{const v=sekunden($('#zt').value);if(v>=7800&&v<=18000){speicher.schreib('ziel',v);const y=scrollY;zeichne();scrollTo(0,y)}else{$('#zt').value=uhr(z);$('#zm').textContent='Bitte als h:mm:ss zwischen 2:10:00 und 5:00:00 eingeben.'}}}
+
 /* ---------- Anmeldung und Entschlüsselung im Browser ---------- */
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function db(art,wert){return new Promise(ok=>{try{const o=indexedDB.open('training',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>ok(null);
@@ -186,7 +302,7 @@ async function oeffne(p,k){return JSON.parse(new TextDecoder().decode(await cryp
 async function schluessel(p,pw){const r=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.trim()),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u8(p.salt),iterations:p.iter},r,{name:'AES-GCM',length:256},false,['decrypt'])}
 function start(d){D=d;HEUTE=tagVon(new Date());CI=speicher.lies('checkin')||{};zeichne()}
-function anmelden(p,hinweis){$('#app').innerHTML=`<form><h1>Training öffnen</h1><label for="pw">Dein Seitenpasswort</label><input id="pw" type="password" autocomplete="current-password" required autofocus><button class="haupt">Öffnen</button><p class="leise" role="alert" style="margin-top:12px">${hinweis||''}</p></form>`;
+function anmelden(p,hinweis){$('#navi').hidden=true;$('#app').innerHTML=`<form><h1>Training öffnen</h1><label for="pw">Dein Seitenpasswort</label><input id="pw" type="password" autocomplete="current-password" required autofocus><button class="haupt">Öffnen</button><p class="leise" role="alert" style="margin-top:12px">${hinweis||''}</p></form>`;
   $('form').onsubmit=async ev=>{ev.preventDefault();const b=$('form button');b.disabled=true;b.textContent='Wird geöffnet …';
     try{const k=await schluessel(p,$('#pw').value);const d=await oeffne(p,k);await db('put',k);start(d)}catch{anmelden(p,'Das Passwort passt nicht. Prüfe Groß- und Kleinschreibung.')}}}
 async function los(){let p=null;
@@ -200,11 +316,11 @@ const geladen=Date.now();
 /* ---------- Beispiel für den Entwurf, erfundene Werte ---------- */
 function demo(f){DEMO=true;OFFEN=false;HEUTE=tagVon(new Date());const mo=plus(HEUTE,-wtag(HEUTE)),t=[],a=[],pl=[];
   const E=[['Kraft',0,'frei'],['Intervalle 5 x 1,0k in 3:35min/km',14,'hart'],['Easy Run + Yoga',12,'locker'],['Yoga',0,'frei'],['Double Threshold: 4 x 6 min + 6 x 1,0k',20,'hart'],['warm up + parkrun (easy) + cool down',12,'locker'],['Longrun mit 2 x 5 km Marathontempo',28,'hart']];
-  for(let i=-28;i<84;i++){const d=plus(mo,i);let e=E[(wtag(d)-wtag(HEUTE)+8)%7];if(i===wtag(HEUTE)+13)e=['Testrennen 10k',16,'rennen'];pl.push({datum:d,einheit:e[0],km:e[1],art:e[2],ort:wtag(d)<2?'M':'B'});if(d<HEUTE&&e[1])a.push({start:d+'T07:00',art:'running',km:+(e[1]*(i<0?.8:1)+.3).toFixed(2)});if(d<HEUTE&&/Kraft|Yoga/.test(e[0])&&i%5)a.push({start:d+'T18:00',art:/Kraft/.test(e[0])?'strength_training':'yoga',km:null})}
-  for(let i=40;i>=0;i--){const w=Math.sin(i*2.3);t.push({datum:plus(HEUTE,-i),schlafMin:440+w*25,schlafScore:Math.round(80+w*4),hrv:Math.round(62+w*4),hrv7:61,hrvVon:54,hrvBis:70,ruhepuls:Math.round(45-w*1.5)})}
+  for(let i=-28;i<84;i++){const d=plus(mo,i);let e=E[(wtag(d)-wtag(HEUTE)+8)%7];if(i===wtag(HEUTE)+13)e=['Testrennen 10k',16,'rennen'];pl.push({datum:d,einheit:e[0],km:e[1],art:e[2],ort:wtag(d)<2?'M':'B'});if(d<HEUTE&&e[1])a.push({start:d+'T07:00',art:'running',km:+(e[1]*(i<0?.8:1)+.3).toFixed(2),min:+((e[1]*(i<0?.8:1)+.3)*(e[2]==='locker'?5.05-(i+28)*.004:4.4)).toFixed(1),puls:e[2]==='locker'?139:158});if(d<HEUTE&&/Kraft|Yoga/.test(e[0])&&i%5)a.push({start:d+'T18:00',art:/Kraft/.test(e[0])?'strength_training':'yoga',km:null})}
+  for(let i=40;i>=0;i--){const w=Math.sin(i*2.3);t.push({datum:plus(HEUTE,-i),...(i%3?{}:{vo2max:+(60+(40-i)*.03).toFixed(1)}),schlafMin:440+w*25,schlafScore:Math.round(80+w*4),hrv:Math.round(62+w*4),hrv7:61,hrvVon:54,hrvBis:70,ruhepuls:Math.round(45-w*1.5)})}
   const h=t.at(-1),g=t.at(-2);h.schlafMin=452;h.schlafScore=83;h.hrv=63;h.ruhepuls=44;CI=f==='gruen'?{}:{[HEUTE]:{energie:4,muskeln:2,stimmung:4,schmerz:0,krank:0}};
   if(f!=='gruen'){h.ruhepuls=51;g.ruhepuls=51;h.hrv=52}if(f==='gelb'){h.schlafMin=425;h.schlafScore=77}if(f==='rot'){h.schlafScore=54;h.schlafMin=318;g.schlafMin=335;h.hrv=47;h.hrv7=52;CI[HEUTE]={energie:2,muskeln:4,stimmung:2,schmerz:0,krank:0}}
-  D={stand:new Date().toISOString(),probleme:[],plan:pl,tage:t,aktivitaeten:a};
+  D={stand:new Date().toISOString(),puls:{schwelle:170},probleme:[],plan:pl,tage:t,aktivitaeten:a};
   $('#demo').innerHTML=`<div class="demo"><span>Erfundene Beispieldaten</span>${[['gruen','Grün'],['gelb','Gelb'],['rot','Rot']].map(([k,n])=>`<button type="button" data-d="${k}" ${k===f?'aria-current="true"':''}>${n}</button>`).join('')}</div>`;
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>demo(b.dataset.d));zeichne()}
 los();
