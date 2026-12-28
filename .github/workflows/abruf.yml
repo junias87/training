@@ -1,0 +1,35 @@
+name: Garmin-Abruf
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4,5,6,7,8,10,12,15,18,20 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: seite
+  cancel-in-progress: false
+jobs:
+  seite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Daten holen und verschluesseln
+        run: node abruf.mjs
+        env:
+          GARMIN_KEY: ${{ secrets.GARMIN_KEY }}
+          SEITEN_PASSWORT: ${{ secrets.SEITEN_PASSWORT }}
+          PLAN: ${{ secrets.PLAN }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: seite
+      - id: deploy
+        uses: actions/deploy-pages@v5
