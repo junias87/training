@@ -83,7 +83,7 @@ const roh = await krypto.subtle.importKey('raw', enc.encode(passwort), 'PBKDF2',
 const k = await krypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, roh, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 
 // Intervalle: je Lauf seit Planbeginn einmal die Original-Datei auswerten, Ergebnis aus dem letzten Stand übernehmen
-const AUSWERTUNG = 1, alt = {};
+const AUSWERTUNG = 2, alt = {};
 try {
   const [wem, was] = (process.env.GITHUB_REPOSITORY || '/').split('/');
   const r = await fetch(process.env.TEST_SEITE || `https://${wem}.github.io/${was}/daten.json?${Date.now()}`, { signal: AbortSignal.timeout(20000) });
@@ -97,14 +97,21 @@ for (const a of Object.values(akt).sort((x, y) => x.start < y.start ? 1 : -1)) {
   const v = alt[a.id];
   if (v && v.km === a.km && v.min === a.min) { a.iv = v.iv; if (v.teile) { a.teile = v.teile; a.ca = v.ca; } continue; }
   if (geladen++ >= 20) continue;
+  let grund = 'Netz';
   try {
-    const r = await fetch(`${BASIS}/download-service/files/activity/${a.id}`, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/zip, application/octet-stream' }, signal: AbortSignal.timeout(60000) });
-    if (r.status === 404) { a.iv = AUSWERTUNG; continue; }
-    if (!r.ok) throw 0;
-    const datei = entpacke(Buffer.from(await r.arrayBuffer()));
-    if (datei) { const e = schnelleTeile(lies(datei)); if (e.teile.length) { a.teile = e.teile; a.ca = e.ca; } }
+    let r;
+    for (const accept of ['application/zip, application/x-zip-compressed, application/octet-stream', '*/*']) {
+      r = await fetch(`${BASIS}/download-service/files/activity/${a.id}`, { headers: { Authorization: 'Bearer ' + token, Accept: accept }, signal: AbortSignal.timeout(60000) });
+      if (r.ok) break;
+      await warte(1500);
+    }
+    if (!r.ok) { grund = 'Status ' + r.status; throw 0; }
+    grund = 'Datei leer'; const roh = Buffer.from(await r.arrayBuffer()); if (!roh.length) throw 0;
+    grund = 'Dateiformat'; const datei = entpacke(roh); if (!datei) throw 0;
+    grund = 'Dateiinhalt'; const e = schnelleTeile(lies(datei));
+    if (e.teile.length) { a.teile = e.teile; a.ca = e.ca; }
     a.iv = AUSWERTUNG;
-  } catch { if (!probleme.includes('Intervalle')) probleme.push('Intervalle'); }
+  } catch { const t = `Intervalle (${grund})`; if (!probleme.includes(t)) probleme.push(t); }
   await warte(300);
 }
 

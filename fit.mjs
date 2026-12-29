@@ -52,18 +52,22 @@ const TEMPO = 245;                       // schneller als 4:05 min/km gilt als s
 const SCHNELL = 1000 / TEMPO, MIN_S = 25, MIN_M = 150;
 const passt = t => t.s >= MIN_S && t.m >= MIN_M;
 
+const PAUSE = [1, 2, 3, 4];              // Uhr meldet Pause, Ein- oder Auslaufen, Erholung
 function ausRunden(runden) {
-  const o = []; let vorher = null;
-  for (const r of runden) {
-    const m = (r.cm || 0) / 100, s = (r.ms || 0) / 1000, schnell = s > 5 && m / s >= SCHNELL && ![1, 2, 3].includes(r.art);
-    if (schnell) {
-      const l = o.at(-1);                // automatische Kilometer-Runden innerhalb eines Abschnitts zusammenfassen
-      if (l && vorher?.schnell && vorher.r.grund === 2 && vorher.r.schritt === r.schritt) { l.hs += (r.hf || 0) * s; l.m += m; l.s += s; }
-      else o.push({ m, s, hs: (r.hf || 0) * s });
-    }
-    if (s > 1) vorher = { schnell, r };
-  }
-  return o.map(t => ({ m: t.m, s: t.s, hf: t.hs / t.s })).filter(passt);
+  const L = runden.map(r => ({ r, m: (r.cm || 0) / 100, s: (r.ms || 0) / 1000 })).filter(l => l.s > 1);
+  for (const l of L) { l.p = l.m ? l.s * 1000 / l.m : 9999; l.schnell = l.s > 5 && l.p <= TEMPO && !PAUSE.includes(l.r.art); }
+  // gestoppte Wiederholungen gleicher Länge zählen auch, wenn sie etwas langsamer waren als die Grenze
+  const S = L.filter(l => l.schnell), rest = L.filter(l => !l.schnell && l.p < 900).map(l => l.p).sort((a, b) => a - b), ruhig = rest[rest.length >> 1] ?? 0;
+  for (const l of L) if (!l.schnell && l.p <= TEMPO + 40 && l.p <= ruhig - 30 && !PAUSE.includes(l.r.art) && S.some(x => Math.abs(x.m - l.m) <= .06 * x.m)) l.schnell = true;
+  const o = [];
+  L.forEach((l, i) => {
+    if (!l.schnell) return;
+    const v = L[i - 1], t = o.at(-1);    // automatische Kilometer-Runden innerhalb eines Abschnitts zusammenfassen
+    if (t && v.schnell && v.r.grund === 2 && v.r.schritt === l.r.schritt) { t.hs += (l.r.hf || 0) * l.s; t.m += l.m; t.s += l.s; }
+    else o.push({ m: l.m, s: l.s, hs: (l.r.hf || 0) * l.s });
+    o.at(-1).gestoppt = l.r.grund !== 2 || l.r.schritt != null;
+  });
+  return o.map(t => ({ m: t.m, s: t.s, hf: t.hs / t.s, gestoppt: t.gestoppt })).filter(passt);
 }
 function ausPunkten(p) {
   if (p.length < 60) return [];
@@ -77,10 +81,8 @@ function ausPunkten(p) {
   }
   zu(); return o.filter(t => passt(t) && t.m / t.s >= SCHNELL);
 }
-const summe = l => l.reduce((a, t) => a + t.m, 0);
 export function schnelleTeile({ runden, punkte }) {
   const P = ausPunkten(punkte), R = ausRunden(runden);
-  const gedrueckt = runden.some((r, i) => i < runden.length - 1 && r.grund === 0 || r.schritt != null || [1, 4].includes(r.art));
-  const nimm = gedrueckt && R.length && (!P.length || Math.abs(summe(R) - summe(P)) <= .2 * summe(P));
+  const nimm = R.length > 0 && (runden.length > 1 && R.every(t => t.gestoppt) || !P.length);
   return { ca: !nimm, teile: (nimm ? R : P).map(t => ({ m: Math.round(t.m), s: +t.s.toFixed(1), hf: Math.round(t.hf) || null })) };
 }
