@@ -89,12 +89,12 @@ export function schnelleTeile({ runden, punkte }) {
 
 // Jahresauswertung: Strecke in Uhrrunden (Intervalle und automatische Kilometer) mit 3:59 min/km oder schneller
 export function unterVier({ runden, punkte }) {
-  const e = { u4: 0, n: 0, s4: 0, b: [0, 0, 0], voll: 0 };
+  const e = { u4: 0, n: 0, s4: 0, b: [0, 0, 0], voll: 0, h: {} };
   for (const r of runden) {
     const m = (r.cm || 0) / 100, s = (r.ms || 0) / 1000; if (m < 100 || s < 15) continue;
-    const p = s * 1000 / m; if (p >= 240) continue;
+    const p = s * 1000 / m, k = Math.min(420, Math.floor(p / 10) * 10); e.h[k] = (e.h[k] || 0) + m; if (p >= 240) continue;
     e.u4 += m; e.n++; e.s4 += s; e.b[p < 210 ? 0 : p < 225 ? 1 : 2] += m; if (m >= 990 && m <= 1010) e.voll++;
   }
   e.seg = Math.round(ausPunkten(punkte, 1000 / 240, 200).reduce((a, t) => a + t.m, 0));
-  e.u4 = Math.round(e.u4); e.s4 = Math.round(e.s4); e.b = e.b.map(Math.round); return e;
+  e.u4 = Math.round(e.u4); e.s4 = Math.round(e.s4); e.b = e.b.map(Math.round); for (const k in e.h) e.h[k] = Math.round(e.h[k]); return e;
 }

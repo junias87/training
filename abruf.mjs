@@ -90,7 +90,7 @@ try {
   if (r.ok) { const p = await r.json(), u = t => Buffer.from(t, 'base64');
     const d = JSON.parse(new TextDecoder().decode(await krypto.subtle.decrypt({ name: 'AES-GCM', iv: u(p.iv) }, k, u(p.ct))));
     for (const a of d.aktivitaeten) if (a.iv === AUSWERTUNG) alt[a.id] = a;
-    if (d.jahr?.v === 1) jahr = d.jahr; }
+    if (d.jahr?.v === 2) jahr = d.jahr; }
 } catch { /* erster Lauf oder neues Passwort: alles neu auswerten */ }
 async function hole(id) {
   let grund = 'Netz';
@@ -125,7 +125,7 @@ for (const a of Object.values(akt).sort((x, y) => x.start < y.start ? 1 : -1)) {
 // Laufjahr 2026: jede Datei einmal auswerten, höchstens 110 je Abruf, Rest beim nächsten Mal
 const JAHR = 2026;
 if (!jahr?.fertig) {
-  jahr ??= { v: 1, jahr: JAHR, l: {} };
+  jahr ??= { v: 2, jahr: JAHR, l: {} };
   const L = {}; let vollstaendig = true;
   for (let v = JAHR + '-01-01', letzter = heute < JAHR + '-12-31' ? heute : JAHR + '-12-31'; v <= letzter; v = plus(v, 14)) {
     const b = plus(v, 13) > letzter ? letzter : plus(v, 13), l = await lade('Laufjahr', `/activitylist-service/activities/search/activities?start=0&limit=100&startDate=${v}&endDate=${b}`);
