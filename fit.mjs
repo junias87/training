@@ -69,7 +69,7 @@ function ausRunden(runden) {
   });
   return o.map(t => ({ m: t.m, s: t.s, hf: t.hs / t.s, gestoppt: t.gestoppt })).filter(passt);
 }
-function ausPunkten(p) {
+function ausPunkten(p, grenze = SCHNELL, minM = MIN_M) {
   if (p.length < 60) return [];
   const o = []; let a = 0, z = 0, von = null, bis = null;
   const zu = () => { if (von === null) return; const x = p.slice(von, bis + 1), h = x.map(q => q.hf).filter(Boolean);
@@ -77,12 +77,24 @@ function ausPunkten(p) {
   for (let i = 0; i < p.length; i++) {
     while (p[a].t < p[i].t - 8) a++; while (z < p.length - 1 && p[z + 1].t <= p[i].t + 8) z++;
     const dt = p[z].t - p[a].t, v = dt > 0 ? (p[z].cm - p[a].cm) / 100 / dt : 0;
-    if (v >= SCHNELL) { if (von !== null && p[i].t - p[bis].t > 12) zu(); von ??= i; bis = i; }
+    if (v >= grenze) { if (von !== null && p[i].t - p[bis].t > 12) zu(); von ??= i; bis = i; }
   }
-  zu(); return o.filter(t => passt(t) && t.m / t.s >= SCHNELL);
+  zu(); return o.filter(t => t.s >= MIN_S && t.m >= minM && t.m / t.s >= grenze);
 }
 export function schnelleTeile({ runden, punkte }) {
   const P = ausPunkten(punkte), R = ausRunden(runden);
   const nimm = R.length > 0 && (runden.length > 1 && R.every(t => t.gestoppt) || !P.length);
   return { ca: !nimm, teile: (nimm ? R : P).map(t => ({ m: Math.round(t.m), s: +t.s.toFixed(1), hf: Math.round(t.hf) || null })) };
+}
+
+// Jahresauswertung: Strecke in Uhrrunden (Intervalle und automatische Kilometer) mit 3:59 min/km oder schneller
+export function unterVier({ runden, punkte }) {
+  const e = { u4: 0, n: 0, s4: 0, b: [0, 0, 0], voll: 0 };
+  for (const r of runden) {
+    const m = (r.cm || 0) / 100, s = (r.ms || 0) / 1000; if (m < 100 || s < 15) continue;
+    const p = s * 1000 / m; if (p >= 240) continue;
+    e.u4 += m; e.n++; e.s4 += s; e.b[p < 210 ? 0 : p < 225 ? 1 : 2] += m; if (m >= 990 && m <= 1010) e.voll++;
+  }
+  e.seg = Math.round(ausPunkten(punkte, 1000 / 240, 200).reduce((a, t) => a + t.m, 0));
+  e.u4 = Math.round(e.u4); e.s4 = Math.round(e.s4); e.b = e.b.map(Math.round); return e;
 }

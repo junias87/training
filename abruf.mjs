@@ -2,7 +2,7 @@
 // und legt sie als seite/daten.json ab. Das Protokoll ist öffentlich: nie Messwerte ausgeben.
 import { writeFile } from 'node:fs/promises';
 import { webcrypto as krypto } from 'node:crypto';
-import { entpacke, lies, schnelleTeile } from './fit.mjs';
+import { entpacke, lies, schnelleTeile, unterVier } from './fit.mjs';
 
 const BASIS = process.env.TEST_BASIS || 'https://personal.connectapi.garmin.com';
 const { GARMIN_KEY = '', SEITEN_PASSWORT = '', PLAN = '' } = process.env;
@@ -83,39 +83,69 @@ const roh = await krypto.subtle.importKey('raw', enc.encode(passwort), 'PBKDF2',
 const k = await krypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, roh, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 
 // Intervalle: je Lauf seit Planbeginn einmal die Original-Datei auswerten, Ergebnis aus dem letzten Stand übernehmen
-const AUSWERTUNG = 2, alt = {};
+const AUSWERTUNG = 2, alt = {}; let jahr = null;
 try {
   const [wem, was] = (process.env.GITHUB_REPOSITORY || '/').split('/');
   const r = await fetch(process.env.TEST_SEITE || `https://${wem}.github.io/${was}/daten.json?${Date.now()}`, { signal: AbortSignal.timeout(20000) });
   if (r.ok) { const p = await r.json(), u = t => Buffer.from(t, 'base64');
     const d = JSON.parse(new TextDecoder().decode(await krypto.subtle.decrypt({ name: 'AES-GCM', iv: u(p.iv) }, k, u(p.ct))));
-    for (const a of d.aktivitaeten) if (a.iv === AUSWERTUNG) alt[a.id] = a; }
+    for (const a of d.aktivitaeten) if (a.iv === AUSWERTUNG) alt[a.id] = a;
+    if (d.jahr?.v === 1) jahr = d.jahr; }
 } catch { /* erster Lauf oder neues Passwort: alles neu auswerten */ }
+async function hole(id) {
+  let grund = 'Netz';
+  try {
+    let r;
+    for (const accept of ['application/zip, application/x-zip-compressed, application/octet-stream', '*/*']) {
+      r = await fetch(`${BASIS}/download-service/files/activity/${id}`, { headers: { Authorization: 'Bearer ' + token, Accept: accept }, signal: AbortSignal.timeout(60000) });
+      if (r.ok) break;
+      await warte(1500);
+    }
+    if (!r.ok) return { grund: 'Status ' + r.status };
+    grund = 'Datei leer'; const roh = Buffer.from(await r.arrayBuffer()); if (!roh.length) throw 0;
+    grund = 'Dateiformat'; const f = entpacke(roh); if (!f) throw 0;
+    grund = 'Dateiinhalt'; return { datei: lies(f) };
+  } catch { return { grund }; }
+}
 let geladen = 0;
 for (const a of Object.values(akt).sort((x, y) => x.start < y.start ? 1 : -1)) {
   if (!/running/.test(a.art) || /trail/.test(a.art) || !a.km || a.start.slice(0, 10) < plan[0].datum) continue;
   const v = alt[a.id];
   if (v && v.km === a.km && v.min === a.min) { a.iv = v.iv; if (v.teile) { a.teile = v.teile; a.ca = v.ca; } continue; }
   if (geladen++ >= 20) continue;
-  let grund = 'Netz';
+  const { datei, grund } = await hole(a.id);
   try {
-    let r;
-    for (const accept of ['application/zip, application/x-zip-compressed, application/octet-stream', '*/*']) {
-      r = await fetch(`${BASIS}/download-service/files/activity/${a.id}`, { headers: { Authorization: 'Bearer ' + token, Accept: accept }, signal: AbortSignal.timeout(60000) });
-      if (r.ok) break;
-      await warte(1500);
-    }
-    if (!r.ok) { grund = 'Status ' + r.status; throw 0; }
-    grund = 'Datei leer'; const roh = Buffer.from(await r.arrayBuffer()); if (!roh.length) throw 0;
-    grund = 'Dateiformat'; const datei = entpacke(roh); if (!datei) throw 0;
-    grund = 'Dateiinhalt'; const e = schnelleTeile(lies(datei));
-    if (e.teile.length) { a.teile = e.teile; a.ca = e.ca; }
+    if (!datei) throw 0;
+    const e = schnelleTeile(datei); if (e.teile.length) { a.teile = e.teile; a.ca = e.ca; }
     a.iv = AUSWERTUNG;
-  } catch { const t = `Intervalle (${grund})`; if (!probleme.includes(t)) probleme.push(t); }
+  } catch { const t = `Intervalle (${grund || 'Auswertung'})`; if (!probleme.includes(t)) probleme.push(t); }
   await warte(300);
 }
 
-const inhalt = { version: 1, stand: new Date().toISOString(), probleme, puls, plan,
+// Laufjahr 2026: jede Datei einmal auswerten, höchstens 110 je Abruf, Rest beim nächsten Mal
+const JAHR = 2026;
+if (!jahr?.fertig) {
+  jahr ??= { v: 1, jahr: JAHR, l: {} };
+  const L = {}; let vollstaendig = true;
+  for (let v = JAHR + '-01-01', letzter = heute < JAHR + '-12-31' ? heute : JAHR + '-12-31'; v <= letzter; v = plus(v, 14)) {
+    const b = plus(v, 13) > letzter ? letzter : plus(v, 13), l = await lade('Laufjahr', `/activitylist-service/activities/search/activities?start=0&limit=100&startDate=${v}&endDate=${b}`);
+    if (!Array.isArray(l)) vollstaendig = vollstaendig && !probleme.includes('Laufjahr');
+    for (const a of liste(l)) if (/running/.test(a.activityType?.typeKey ?? '') && a.distance > 100) L[a.activityId] = { d: String(a.startTimeLocal).slice(0, 10), km: zahl(a.distance / 1000, 2), min: zahl(a.duration / 60, 1) };
+  }
+  if (vollstaendig) {
+    const bis = Date.now() + 6 * 60000; let n = 0, fehler = 0;
+    for (const [id, a] of Object.entries(L)) { const w = jahr.l[id]; if (w && w.km === a.km && w.min === a.min) L[id] = w; }
+    for (const [id, a] of Object.entries(L)) {
+      if (a.ok || n >= 110 || fehler >= 5 || Date.now() > bis) continue;
+      n++; const { datei, grund } = await hole(id);
+      try { if (datei) { Object.assign(a, unterVier(datei), { ok: 1 }); fehler = 0; } else if (grund === 'Status 404') a.ok = 2; else fehler++; } catch { fehler++; }
+      await warte(300);
+    }
+    jahr.l = L; jahr.fertig = heute >= (JAHR + 1) + '-01-04' && Object.values(L).every(a => a.ok);
+  }
+}
+
+const inhalt = { version: 1, stand: new Date().toISOString(), probleme, puls, plan, jahr,
   tage: Object.values(tage).sort((a, b) => a.datum < b.datum ? -1 : 1),
   aktivitaeten: Object.values(akt).sort((a, b) => a.start < b.start ? -1 : 1) };
 
